@@ -1,0 +1,11 @@
+# OCPL Text Watermark Toolkit - Minimal Dependencies
+# ==================================================
+# 最小依赖：仅支持离线检测 + 身份管理 + CLI，无需 PyTorch/GPU
+#
+# 安装: pip install -r requirements-minimal.txt
+
+pycryptodome>=3.19.0
+numpy>=1.24.0
+tqdm>=4.65.0
+pyyaml>=6.0
+matplotlib>=3.7.0

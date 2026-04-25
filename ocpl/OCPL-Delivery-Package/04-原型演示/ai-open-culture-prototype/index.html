@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OpenCulture - AI开源文化创作社区</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- 导航栏 -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="#" class="logo">
+                <svg class="logo-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"/>
+                    <path d="M12 6v6l4 2"/>
+                </svg>
+                <span>OpenCulture</span>
+            </a>
+            <ul class="nav-links">
+                <li><a href="#explore">探索</a></li>
+                <li><a href="#models">模型</a></li>
+                <li><a href="#recipes">配方</a></li>
+                <li><a href="#community">社区</a></li>
+                <li><a href="#about">关于</a></li>
+            </ul>
+            <div class="nav-actions">
+                <button class="btn btn-ghost">搜索</button>
+                <button class="btn btn-primary">上传作品</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 英雄区 -->
+    <section class="hero">
+        <div class="hero-content">
+            <div class="hero-badge">
+                <span class="badge">🚀 新范式</span>
+                <span>超越版权的AI文化创作</span>
+            </div>
+            <h1 class="hero-title">
+                记录创作事实<br>
+                <span class="gradient-text">而非垄断权利</span>
+            </h1>
+            <p class="hero-description">
+                OpenCulture是一个AI开源文化创作社区。在这里，创作可以是孤立的也可以是协作的，
+                但上传后都是开放的。我们记录"谁创作了什么"的事实，而非控制"谁可以使用"。
+            </p>
+            <div class="hero-stats">
+                <div class="stat">
+                    <span class="stat-number">0</span>
+                    <span class="stat-label">开放模型</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-number">0</span>
+                    <span class="stat-label">创作配方</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-number">0</span>
+                    <span class="stat-label">社区创作者</span>
+                </div>
+            </div>
+            <p class="hero-note">👆 以上数据为真实状态。下方示例为「假装」展示，方便理解平台有内容后的样子。</p>
+            <div class="hero-actions">
+                <button class="btn btn-large btn-primary">开始创作</button>
+                <button class="btn btn-large btn-ghost">了解理念</button>
+            </div>
+        </div>
+        <div class="hero-visual">
+            <div class="floating-cards">
+                <div class="card card-1 pretend-card">
+                    <div class="pretend-badge">假装1</div>
+                    <div class="card-image" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);"></div>
+                    <div class="card-info">
+                        <span class="card-tag">插画风格</span>
+                        <span class="card-author">@示例用户</span>
+                    </div>
+                </div>
+                <div class="card card-2 pretend-card">
+                    <div class="pretend-badge">假装2</div>
+                    <div class="card-image" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);"></div>
+                    <div class="card-info">
+                        <span class="card-tag">音乐生成</span>
+                        <span class="card-author">@示例用户</span>
+                    </div>
+                </div>
+                <div class="card card-3 pretend-card">
+                    <div class="pretend-badge">假装3</div>
+                    <div class="card-image" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);"></div>
+                    <div class="card-info">
+                        <span class="card-tag">文本创作</span>
+                        <span class="card-author">@示例用户</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 核心理念 -->
+    <section class="philosophy" id="about">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-tag">核心理念</span>
+                <h2>从"保护权利"到"记录事实"</h2>
+                <p>AI技术让传统版权模式失效，但也创造了新范式的可能</p>
+            </div>
+            <div class="philosophy-grid">
+                <div class="philosophy-card">
+                    <div class="philosophy-icon">📝</div>
+                    <h3>记录创作事实</h3>
+                    <p>我们不保护"独占权"，而是记录"谁、在什么时候、以什么方式、创作了什么样的风格"。这一事实被永久、不可篡改地保存。</p>
+                </div>
+                <div class="philosophy-card">
+                    <div class="philosophy-icon">🤝</div>
+                    <h3>孤立或协作</h3>
+                    <p>创作可以是个人独立完成的孤立创作，也可以是基于社区资源的协作创作。两种模式共存，共享同一套开放基础设施。</p>
+                </div>
+                <div class="philosophy-card">
+                    <div class="philosophy-icon">🔓</div>
+                    <h3>上传即开放</h3>
+                    <p>无论创作方式如何，上传后作品都是开放的。不是"保留所有权利"，而是"记录创作事实，共享创作能力"。</p>
+                </div>
+                <div class="philosophy-card">
+                    <div class="philosophy-icon">🔗</div>
+                    <h3>技术溯源</h3>
+                    <p>归因主要依赖技术手段——模型指纹、血统证书、创作配方。法律仅作为最后保障，而非日常依赖。</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 模型市场 -->
+    <section class="models" id="models">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-tag">开放模型</span>
+                <h2>社区共同训练的AI模型</h2>
+                <p>每个模型都有完整的血统记录，你可以自由使用、修改、衍生</p>
+                <p class="section-note">🎭 以下模型为「假装」示例，展示有真实模型后的界面效果</p>
+            </div>
+            <div class="models-grid">
+                <div class="model-card pretend-item">
+                    <div class="pretend-badge">假装1</div>
+                    <div class="model-header">
+                        <div class="model-avatar" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);"></div>
+                        <div class="model-info">
+                            <h4>watercolor-v3</h4>
+                            <span class="model-type">插画风格</span>
+                        </div>
+                    </div>
+                    <p class="model-desc">基于Stable Diffusion微调的水彩画风格模型，适合生成柔和的艺术插画。</p>
+                    <div class="model-meta">
+                        <span class="meta-item">👁 0 使用</span>
+                        <span class="meta-item">🍴 0 衍生</span>
+                    </div>
+                    <div class="model-lineage">
+                        <span class="lineage-label">血统:</span>
+                        <span class="lineage-chain">SD 1.5 → watercolor-v1 → watercolor-v2 → <strong>watercolor-v3</strong></span>
+                    </div>
+                    <div class="model-actions">
+                        <button class="btn btn-small btn-primary">使用模型</button>
+                        <button class="btn btn-small btn-ghost">查看配方</button>
+                    </div>
+                </div>
+                <div class="model-card pretend-item">
+                    <div class="pretend-badge">假装2</div>
+                    <div class="model-header">
+                        <div class="model-avatar" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);"></div>
+                        <div class="model-info">
+                            <h4>folk-music-v2</h4>
+                            <span class="model-type">音乐生成</span>
+                        </div>
+                    </div>
+                    <p class="model-desc">专注于中国民间音乐风格的生成模型，支持多种传统乐器音色。</p>
+                    <div class="model-meta">
+                        <span class="meta-item">👁 0 使用</span>
+                        <span class="meta-item">🍴 0 衍生</span>
+                    </div>
+                    <div class="model-lineage">
+                        <span class="lineage-label">血统:</span>
+                        <span class="lineage-chain">MusicGen → folk-music-v1 → <strong>folk-music-v2</strong></span>
+                    </div>
+                    <div class="model-actions">
+                        <button class="btn btn-small btn-primary">使用模型</button>
+                        <button class="btn btn-small btn-ghost">查看配方</button>
+                    </div>
+                </div>
+                <div class="model-card pretend-item">
+                    <div class="pretend-badge">假装3</div>
+                    <div class="model-header">
+                        <div class="model-avatar" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);"></div>
+                        <div class="model-info">
+                            <h4>poetry-llm-v1</h4>
+                            <span class="model-type">文本创作</span>
+                        </div>
+                    </div>
+                    <p class="model-desc">专注于中国古典诗词创作的大语言模型，支持多种诗体格律。</p>
+                    <div class="model-meta">
+                        <span class="meta-item">👁 0 使用</span>
+                        <span class="meta-item">🍴 0 衍生</span>
+                    </div>
+                    <div class="model-lineage">
+                        <span class="lineage-label">血统:</span>
+                        <span class="lineage-chain">LLaMA 2 → chinese-poetry-base → <strong>poetry-llm-v1</strong></span>
+                    </div>
+                    <div class="model-actions">
+                        <button class="btn btn-small btn-primary">使用模型</button>
+                        <button class="btn btn-small btn-ghost">查看配方</button>
+                    </div>
+                </div>
+            </div>
+            <div class="section-footer">
+                <button class="btn btn-ghost">浏览全部模型 →</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- 创作配方 -->
+    <section class="recipes" id="recipes">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-tag">创作配方</span>
+                <h2>作品即源代码</h2>
+                <p>每个作品都附带完整的"创作配方"——可复现、可修改、可衍生</p>
+                <p class="section-note">🎭 以下作品为「假装」示例，展示有真实内容后的界面效果</p>
+            </div>
+            <div class="recipe-showcase pretend-item">
+                <div class="pretend-badge">假装示例</div>
+                <div class="recipe-preview">
+                    <div class="preview-image" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);"></div>
+                    <div class="preview-overlay">
+                        <button class="btn btn-primary">查看完整配方</button>
+                    </div>
+                </div>
+                <div class="recipe-details">
+                    <div class="recipe-header">
+                        <h3>春江水暖</h3>
+                        <span class="recipe-badge">插画</span>
+                    </div>
+                    <div class="recipe-author">
+                        <div class="author-avatar"></div>
+                        <div class="author-info">
+                            <span class="author-name">@artist_ming</span>
+                            <span class="author-date">创作于 2024-03-15</span>
+                        </div>
+                    </div>
+                    <div class="recipe-code">
+                        <div class="code-header">
+                            <span>创作配方</span>
+                            <button class="btn btn-small btn-ghost">复制</button>
+                        </div>
+                        <pre class="code-block"><code>模型: watercolor-v3
+提示词: "春江潮水连海平，海上明月共潮生，
+       watercolor style, soft lighting, 
+       traditional chinese painting"
+种子: 42
+步数: 50
+CFG: 7.5</code></pre>
+                    </div>
+                    <div class="recipe-lineage">
+                        <h4>创作血统</h4>
+                        <div class="lineage-tree">
+                            <div class="lineage-node">
+                                <span class="node-model">watercolor-v3</span>
+                                <span class="node-author">@community</span>
+                            </div>
+                            <div class="lineage-arrow">→</div>
+                            <div class="lineage-node active">
+                                <span class="node-work">春江水暖</span>
+                                <span class="node-author">@artist_ming</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="recipe-actions">
+                        <button class="btn btn-primary">复现创作</button>
+                        <button class="btn btn-ghost">创作变体</button>
+                        <button class="btn btn-ghost">💾 收藏</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 社区贡献 -->
+    <section class="community" id="community">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-tag">社区</span>
+                <h2>声誉经济</h2>
+                <p>贡献被记录，声誉被积累，价值被共享</p>
+                <p class="section-note">🎭 以下贡献者为「假装」示例，展示有真实用户后的界面效果</p>
+            </div>
+            <div class="community-grid pretend-section">
+                <div class="contributors">
+                    <h3>活跃贡献者 <span class="pretend-tag">（假装示例）</span></h3>
+                    <div class="contributor-list">
+                        <div class="contributor-item pretend-item">
+                            <div class="contributor-rank">1</div>
+                            <div class="contributor-avatar"></div>
+                            <div class="contributor-info">
+                                <span class="contributor-name">@示例用户1</span>
+                                <span class="contributor-contrib">0 模型 · 0 配方</span>
+                            </div>
+                            <div class="contributor-score">0</div>
+                        </div>
+                        <div class="contributor-item pretend-item">
+                            <div class="contributor-rank">2</div>
+                            <div class="contributor-avatar"></div>
+                            <div class="contributor-info">
+                                <span class="contributor-name">@示例用户2</span>
+                                <span class="contributor-contrib">0 模型 · 0 配方</span>
+                            </div>
+                            <div class="contributor-score">0</div>
+                        </div>
+                        <div class="contributor-item pretend-item">
+                            <div class="contributor-rank">3</div>
+                            <div class="contributor-avatar"></div>
+                            <div class="contributor-info">
+                                <span class="contributor-name">@示例用户3</span>
+                                <span class="contributor-contrib">0 模型 · 0 配方</span>
+                            </div>
+                            <div class="contributor-score">0</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="contribution-types">
+                    <h3>贡献类型</h3>
+                    <div class="type-list">
+                        <div class="type-item">
+                            <span class="type-icon">🧠</span>
+                            <div class="type-info">
+                                <span class="type-name">模型训练</span>
+                                <span class="type-desc">训练并开源新的AI模型</span>
+                            </div>
+                        </div>
+                        <div class="type-item">
+                            <span class="type-icon">📊</span>
+                            <div class="type-info">
+                                <span class="type-name">数据贡献</span>
+                                <span class="type-desc">提供高质量训练数据</span>
+                            </div>
+                        </div>
+                        <div class="type-item">
+                            <span class="type-icon">🎨</span>
+                            <div class="type-info">
+                                <span class="type-name">配方创作</span>
+                                <span class="type-desc">创作并分享作品配方</span>
+                            </div>
+                        </div>
+                        <div class="type-item">
+                            <span class="type-icon">🔍</span>
+                            <div class="type-info">
+                                <span class="type-name">评估测试</span>
+                                <span class="type-desc">构建评测基准、进行测试</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 核心红线 -->
+    <section class="redline">
+        <div class="container">
+            <div class="redline-content">
+                <h2>社区核心红线</h2>
+                <p class="redline-subtitle">绝对禁止行为，违反者将被永久封禁并追究法律责任</p>
+                <div class="redline-grid">
+                    <div class="redline-item">
+                        <div class="redline-icon">🚫</div>
+                        <h4>禁止版权注册</h4>
+                        <p>不得将社区开源的模型、数据、代码向任何官方机构申请版权登记、专利注册或其他形式的知识产权独占</p>
+                    </div>
+                    <div class="redline-item">
+                        <div class="redline-icon">🔒</div>
+                        <h4>禁止封闭牟利</h4>
+                        <p>不得基于社区开源成果构建闭源产品或服务，通过独占性授权、许可证销售等方式直接牟利</p>
+                    </div>
+                    <div class="redline-item">
+                        <div class="redline-icon">🗑️</div>
+                        <h4>禁止恶意侵占</h4>
+                        <p>不得移除或篡改模型中的开源许可证声明、作者署名、贡献记录等归属信息</p>
+                    </div>
+                </div>
+                <div class="redline-note">
+                    <p>✅ <strong>允许</strong>：基于开源模型开发应用并提供服务（按API调用收费等）</p>
+                    <p>❌ <strong>禁止</strong>：将开源模型微调后申请专利，向其他使用者收取授权费</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="cta">
+        <div class="container">
+            <div class="cta-content">
+                <h2>加入开放文化运动</h2>
+                <p>记录创作事实，共享创作能力，构建不依赖版权的知识生产关系</p>
+                <div class="cta-actions">
+                    <button class="btn btn-large btn-primary">开始创作</button>
+                    <button class="btn btn-large btn-ghost">阅读白皮书</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 页脚 -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-brand">
+                    <a href="#" class="logo">
+                        <svg class="logo-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"/>
+                            <path d="M12 6v6l4 2"/>
+                        </svg>
+                        <span>OpenCulture</span>
+                    </a>
+                    <p>AI开源文化创作社区<br>记录创作事实，而非垄断权利</p>
+                </div>
+                <div class="footer-links">
+                    <h4>探索</h4>
+                    <ul>
+                        <li><a href="#">模型市场</a></li>
+                        <li><a href="#">创作配方</a></li>
+                        <li><a href="#">社区榜单</a></li>
+                        <li><a href="#">最新动态</a></li>
+                    </ul>
+                </div>
+                <div class="footer-links">
+                    <h4>资源</h4>
+                    <ul>
+                        <li><a href="#">开发文档</a></li>
+                        <li><a href="#">API参考</a></li>
+                        <li><a href="#">许可证说明</a></li>
+                        <li><a href="#">最佳实践</a></li>
+                    </ul>
+                </div>
+                <div class="footer-links">
+                    <h4>社区</h4>
+                    <ul>
+                        <li><a href="#">关于我们</a></li>
+                        <li><a href="#">治理章程</a></li>
+                        <li><a href="#">贡献指南</a></li>
+                        <li><a href="#">联系我们</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>© 2024 OpenCulture Community. 基于 AI-Copyleft 许可证开源。</p>
+                <div class="footer-social">
+                    <a href="#">GitHub</a>
+                    <a href="#">Discord</a>
+                    <a href="#">Twitter</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>

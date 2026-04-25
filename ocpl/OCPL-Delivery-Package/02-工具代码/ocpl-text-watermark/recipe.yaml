@@ -1,0 +1,84 @@
+# OCPL Text Watermark - Recipe
+# 本文件是 Open Culture Production License (OCPL) v0.4 定义的"配方"文档
+# 记录了本模型/工具的完整生产信息
+
+recipe:
+  name: "ocpl-text-watermark"
+  version: "0.1.0-alpha"
+  license: "OCPL-v0.4"
+  license_url: "https://github.com/[owner]/ocpl-text-watermark/blob/main/LICENSE"
+
+model:
+  base: "deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B"
+  architecture: "Qwen2ForCausalLM (Dense, 1.5B parameters)"
+  base_license: "MIT"
+  params: 1_500_000_000
+  precision: "fp16"
+  context_length: 131072
+
+watermark:
+  layers:
+    - level: L2_output
+      algorithm: "KGW (Kirchenbauer et al., ICML 2023)"
+      engine: "MarkLLM v1.x (Apache 2.0)"
+      implementation: "src/l2_output/"
+      config:
+        gamma: 0.25
+        delta: 2.0
+        seeding_scheme: "selfhash"
+        context_width: 4
+        detection_threshold: 4.0
+    - level: L1_weight
+      status: "reserved"
+      target_paper: "Invariant-based Robust Weights Watermark (Guo et al., arXiv 2507.08288)"
+      notes: "Zero training cost; pending open-source implementation"
+
+identity:
+  encoding: "SHA-256(model_name + timestamp + publisher_public_key)"
+  format: "hex string (64 chars)"
+  uniqueness: "cryptographic — collision probability < 2^-256"
+
+pipeline:
+  steps:
+    - step: 1
+      action: "Identity Generation"
+      module: "src/identity.py"
+      description: "Generate or load unique digital identity for the model"
+    - step: 2
+      action: "L2 Injection Setup"
+      module: "src/l2_output/inject.py"
+      description: "Initialize watermark logits processor with identity as seed key"
+    - step: 3
+      action: "Informed Consent"
+      module: "src/pipeline.py"
+      description: "Display watermark details and require explicit user confirmation"
+    - step: 4
+      action: "Text Generation (Watermarked)"
+      module: "src/l2_output/inject.py"
+      description: "Generate text with embedded L2 statistical watermark"
+    - step: 5
+      action: "Detection & Reporting"
+      module: "src/l2_output/detect.py"
+      description: "Detect watermark presence and generate standardized report"
+
+upstream:
+  sources:
+    - name: "MarkLLM"
+      url: "https://github.com/THU-BPM/MarkLLM"
+      license: "Apache-2.0"
+      role: "L2 watermarking framework"
+    - name: "DeepSeek-R1-Distill-Qwen-1.5B"
+      url: "https://huggingface.co/deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B"
+      license: "MIT"
+      role: "Base language model"
+    - name: "lm-watermarking (Kirchenbauer)"
+      url: "https://github.com/jwkirchenbauer/lm-watermarking"
+      role: "Original KGW algorithm reference"
+
+provenance:
+  created_at: "2026-04-24"
+  created_by: "[publisher identity]"
+  ocpl_compliant: true
+  notes: |
+    This is the first OCPL-compliant text watermarking toolkit.
+    Implements §3.5 of OCPL v0.4.

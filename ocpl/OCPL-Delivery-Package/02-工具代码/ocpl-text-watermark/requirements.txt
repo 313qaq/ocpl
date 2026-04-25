@@ -1,0 +1,31 @@
+# OCPL Text Watermark Toolkit - Dependencies
+# ==========================================
+# 安装: pip install -r requirements.txt
+#
+# 两种模式:
+#   完整版: pip install -r requirements.txt
+#   最小版: pip install -r requirements-minimal.txt (无需 PyTorch/transformers)
+
+# === Core ML (完整模式需要) ===
+torch>=2.0.0
+transformers>=4.36.0
+
+# === L2 Watermark Engine (MarkLLM) ===
+markllm
+
+# === Identity & Crypto ===
+pycryptodome>=3.19.0
+
+# === Utilities (必须) ===
+pyyaml>=6.0
+numpy>=1.24.0
+tqdm>=4.65.0
+
+# === 可视化 / Demo ===
+matplotlib>=3.7.0
+jupyter>=1.0.0
+ipykernel>=6.0.0
+gradio>=4.0.0        # Optional: interactive demo
+
+# === Testing ===
+pytest>=7.0.0
