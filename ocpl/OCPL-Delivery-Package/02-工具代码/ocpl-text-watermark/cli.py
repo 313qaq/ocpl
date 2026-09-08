@@ -60,7 +60,7 @@ def _load_modules():
 
 def _warn_missing_feature(cmd_name, err):
     print(f"[{cmd_name}] 依赖不可用：{err}", file=sys.stderr)
-    print("    本体该命令引用与 src 模块存在脱节（待修清单见 05-范式化架构/P0 登记）。", file=sys.stderr)
+    print("    原版历史重构遗留：cli 引用与 src 模块脱节（非本次引入，待对齐清单见 05-范式化架构/P0 登记）。", file=sys.stderr)
     return 1
 
 def _text_to_tokens(text: str, vocab_size: int = 32000) -> List[int]:
