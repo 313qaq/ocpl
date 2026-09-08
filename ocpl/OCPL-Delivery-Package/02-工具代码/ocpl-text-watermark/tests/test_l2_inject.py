@@ -12,18 +12,18 @@ import os
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 
 # Mark all tests in this file as requiring markllm
-markllm = pytest.mark.skipif(
-    not _has_markllm(),
-    reason="MarkLLM not installed. Install: pip install git+https://github.com/THU-BPM/MarkLLM.git"
-)
-
-
 def _has_markllm():
     try:
         import markllm
         return True
     except ImportError:
         return False
+
+
+markllm = pytest.mark.skipif(
+    not _has_markllm(),
+    reason="MarkLLM not installed. Install: pip install git+https://github.com/THU-BPM/MarkLLM.git"
+)
 
 
 @markllm

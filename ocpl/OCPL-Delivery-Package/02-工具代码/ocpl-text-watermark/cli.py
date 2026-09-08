@@ -95,10 +95,11 @@ def cmd_init(args) -> int:
         print("请确保已安装依赖: pip install -r requirements.txt", file=sys.stderr)
         return 1
 
-    from src.identity import create_identity
+    from src.registry import setup_defaults, get
     from src.config import get_default_config
+    setup_defaults()
 
-    identity = create_identity(
+    identity = get("ocpl/identity")["create"](
         model_name=args.model,
         keys_dir=args.keys_dir,          # 持久化 private(本地)/public(对象) 密钥
     )

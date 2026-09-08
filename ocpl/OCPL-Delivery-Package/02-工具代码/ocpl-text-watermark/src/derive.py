@@ -96,7 +96,8 @@ class DeriveGate:
         """接入 OCPL 项目唯一入口：detect → 身份登记 → 上游血统 merge → consent → stamp → hook。"""
         # ① detect：识别仓库 OCPL 化状态
         lic = os.path.join(self.repo, "LICENSE")
-        ocpl = os.path.exists(lic) and "OCPL" in open(lic, encoding="utf-8-sig", errors="replace").read(300)
+        lic_head = open(lic, encoding="utf-8-sig", errors="replace").read(300) if os.path.exists(lic) else ""
+        ocpl = ("OCPL" in lic_head) or ("Open Culture Production License" in lic_head)
         m = self._meta()
         m["upstream"] = {"ocpl": ocpl, "detected_at": datetime.date.today().isoformat()}
         if not ocpl:
