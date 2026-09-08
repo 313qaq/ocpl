@@ -1,0 +1,3 @@
+
+# 本地依赖（pip --target 安装目录，不入库）
+pylibs/
