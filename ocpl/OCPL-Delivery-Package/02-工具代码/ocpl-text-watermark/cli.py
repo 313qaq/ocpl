@@ -460,6 +460,22 @@ def cmd_doctor(args) -> int:
     return 0
 
 
+def cmd_derive(args) -> int:
+    """OCPL 传染网关原子（derive）：接入项目 = 自动编排本体机能。"""
+    try:
+        from src.derive import derive_main
+        rest = [args.action] + ([args.repo] if args.repo else [])
+        extra = []
+        if args.name: extra += ["-n", args.name]
+        if args.author: extra += ["-a", args.author]
+        if args.ai: extra += ["-ai", args.ai]
+        if args.upstream: extra += ["-u", args.upstream]
+        if args.yes: extra.append("-y")
+        return derive_main(rest + extra)
+    except ImportError as e:
+        return _warn_missing_feature("derive", str(e))
+
+
 def cmd_version(args) -> int:
     """显示版本信息。"""
     print("OCPL Text Watermark Toolkit")
@@ -553,6 +569,14 @@ def main():
 
     # --- doctor ---
     subparsers.add_parser("doctor", help="环境诊断")
+    p_dev = subparsers.add_parser("derive", help="OCPL 传染网关原子（项目级接入）")
+    p_dev.add_argument("action", choices=["gate", "stamp", "un-stamp", "audit", "lineage", "hook"], help="动作")
+    p_dev.add_argument("repo", nargs="?", default=".", help="目标仓库（默认当前目录）")
+    p_dev.add_argument("-n", "--name", default=None, help="项目/仓库名（gate 用）")
+    p_dev.add_argument("-a", "--author", default=None, help="人类作者（gate/stamp 用）")
+    p_dev.add_argument("-ai", default=None, help="AI 协作链（gate/stamp 用）")
+    p_dev.add_argument("-u", "--upstream", default=None, help="上游 identity_chain.json（血统继承）")
+    p_dev.add_argument("-y", "--yes", action="store_true", help="跳过 consent 确认（gate 用）")
 
     args = parser.parse_args()
 
@@ -570,6 +594,7 @@ def main():
         "publish": cmd_publish,
         "robustness": cmd_robustness,
         "doctor": cmd_doctor,
+        "derive": cmd_derive,
     }
 
     handler = dispatch.get(args.command)
