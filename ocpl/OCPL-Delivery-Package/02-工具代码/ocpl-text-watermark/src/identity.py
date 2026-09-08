@@ -8,6 +8,8 @@ Identity Management — OCPL §1 "数字身份"
 
 import hashlib
 import json
+import os
+import re
 import time
 from dataclasses import dataclass, field, asdict
 from typing import Optional
@@ -29,6 +31,8 @@ class Identity:
 
     # 水印配置绑定
     watermark_seed: Optional[int] = None  # 从身份派生的水印种子值
+    # 发布者公钥 PEM（持久化后供配方/溯源使用；private 密钥只存本地文件，不进对象）
+    publisher_public_key_pem: Optional[str] = None
 
     def __post_init__(self):
         if self.id_hex and not self.id_short:
@@ -81,27 +85,48 @@ def create_identity(
     publisher_public_key_pem: Optional[str] = None,
     publisher_private_key_pem: Optional[str] = None,
     timestamp: Optional[float] = None,
+    keys_dir: Optional[str] = None,
 ) -> Identity:
     """
     创建新的 OCPL 数字身份.
 
     编码规则: SHA-256(model_name + "|" + timestamp + "|" + publisher_key_fingerprint)
 
-    如果未提供密钥对，会自动生成一对。建议生产环境使用持久化的密钥。
+    密钥策略（范式化）：发布者 RSA 密钥对**持久化**——
+    - keys_dir 提供时：生成/复用密钥对并写入 {keys_dir}/<name>_private.pem 与 _public.pem
+      （private 留本地、public 进对象/配方）
+    - 未提供 keys_dir：沿用旧行为（自动生成一次，不落盘）
 
     Args:
         model_name: 模型名称/路径 (如 "deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B")
         publisher_public_key_pem: 发布者公钥 (PEM格式)，可选
         publisher_private_key_pem: 发布者私钥 (可选，用于签名)
         timestamp: 时间戳，默认为当前时间
+        keys_dir: 密钥持久化目录（提供则写入 private/public PEM）
 
     Returns:
-        Identity 实例
+        Identity 实例（含 publisher_public_key_pem）
     """
     if timestamp is None:
         timestamp = time.time()
 
-    # 自动生成密钥对（如未提供）
+    # 密钥获取/生成：keys_dir 提供时尝试复用已有，否则生成并持久化
+    if not publisher_public_key_pem and keys_dir:
+        os.makedirs(keys_dir, exist_ok=True)
+        name = re.sub(r"[^A-Za-z0-9_.-]", "_", model_name)
+        priv_path = os.path.join(keys_dir, name + "_private.pem")
+        pub_path = os.path.join(keys_dir, name + "_public.pem")
+        if os.path.exists(priv_path) and os.path.exists(pub_path):
+            publisher_private_key_pem = open(priv_path, encoding="utf-8").read()
+            publisher_public_key_pem = open(pub_path, encoding="utf-8").read()
+        else:
+            publisher_private_key_pem, publisher_public_key_pem = generate_key_pair()
+            with open(priv_path, "w", encoding="utf-8") as f:
+                f.write(publisher_private_key_pem)
+            with open(pub_path, "w", encoding="utf-8") as f:
+                f.write(publisher_public_key_pem)
+
+    # 自动生成密钥对（如仍未提供）
     if not publisher_public_key_pem:
         _, publisher_public_key_pem = generate_key_pair()
 
@@ -120,6 +145,7 @@ def create_identity(
         publisher_key_fingerprint=fp,
         created_at=timestamp,
         watermark_seed=watermark_seed,
+        publisher_public_key_pem=publisher_public_key_pem,
     )
 
 

@@ -39,36 +39,29 @@ import json
 import time
 from typing import List, Optional
 
-# ---------------------------------------------------------------------------
-# 确保 src/ 在路径中（支持直接 python cli.py 运行）
-# ---------------------------------------------------------------------------
-_SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
-_SRC_DIR = os.path.join(_SCRIPT_DIR, "src")
-if _SRC_DIR not in sys.path:
-    sys.path.insert(0, _SRC_DIR)
-
-
+# 依赖显式化：本包内模块一律 from src.xxx import（依赖可见，公理②）
+# 说明：cli.py 与 src/ 同目录，src 为包（含 __init__.py），直接运行无需 sys.path hack。
 def _load_modules():
-    """延迟加载模块，方便 --version 和 doctor 在依赖不全时也能工作。"""
+    """核心模块加载校验（identity/lineage/config——init/detect 身份面必需）。
+    水印/离线组件（l2_output/multi_detect/offline_model/robustness/pipeline）为命令级依赖，
+    由各命令按需加载；其 cli↔src 引用脱节属本体待修项（见 05-范式化架构/P0 登记），
+    缺失时命令明确报错而非整体假崩。"""
     try:
-        from identity import create_identity, Identity
-        from lineage import (
+        from src.identity import create_identity, Identity
+        from src.lineage import (
             IdentityDatabase, IdentityRecord,
             build_identity_db_from_rounds,
         )
-        from multi_detect import (
-            MultiGenerationDetector,
-            KGWDetectorCore,
-            DetectionResult,
-        )
-        from offline_model import OfflineBigramModel, build_offline_model
-        from robustness import AttackSuite, compute_robustness_report, RobustnessReport
-        from pipeline import OCPipeline, PublishResult
-        from config import get_default_config, OCPLConfig
+        from src.config import get_default_config, OCPLConfig
         return True, None
     except ImportError as e:
         return False, str(e)
 
+
+def _warn_missing_feature(cmd_name, err):
+    print(f"[{cmd_name}] 依赖不可用：{err}", file=sys.stderr)
+    print("    本体该命令引用与 src 模块存在脱节（待修清单见 05-范式化架构/P0 登记）。", file=sys.stderr)
+    return 1
 
 def _text_to_tokens(text: str, vocab_size: int = 32000) -> List[int]:
     """简单的文本→token 映射（用于 CLI 快速测试）。
@@ -95,46 +88,51 @@ def _read_input_file(path: str) -> str:
 # ======================================================================
 
 def cmd_init(args) -> int:
-    """初始化：创建数字身份 + 配方文件。"""
+    """初始化：创建数字身份（发布者 RSA 密钥持久化）+ 配方文件。"""
     ok, err = _load_modules()
     if not ok:
         print(f"[错误] 模块加载失败: {err}", file=sys.stderr)
         print("请确保已安装依赖: pip install -r requirements.txt", file=sys.stderr)
         return 1
 
-    from identity import create_identity
-    from config import get_default_config
+    from src.identity import create_identity
+    from src.config import get_default_config
 
     identity = create_identity(
         model_name=args.model,
-        author=args.author or "",
-        contact=args.contact or "",
-        license_id=args.license_id or "OCPL-0.4",
+        keys_dir=args.keys_dir,          # 持久化 private(本地)/public(对象) 密钥
     )
 
     config = get_default_config()
     config.model.name = args.model
 
     output = args.output or f"{args.model.replace('/', '_')}_identity.json"
+    keys_dir = args.keys_dir or (os.path.dirname(os.path.abspath(output)) if args.output else ".")
 
     payload = {
         "identity": identity.to_dict(),
+        "publisher_public_key_pem": identity.publisher_public_key_pem,
         "watermark_config": {
             "algorithm": "KGW",
             "gamma": config.watermark.gamma,
             "delta": config.watermark.delta,
         },
+        "author": args.author or "",
+        "contact": args.contact or "",
+        "license_id": args.license_id or "OCPL-0.4",
         "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-        "version": "0.2.0",
+        "version": "0.2.1",
     }
 
     with open(output, "w", encoding="utf-8") as f:
         json.dump(payload, f, ensure_ascii=False, indent=2)
 
-    print(f"[✓] 身份创建成功")
+    print("[✓] 身份创建成功（发布者 RSA 密钥已持久化）")
     print(f"    ID:       {identity.id_short}")
     print(f"    种子:     {identity.watermark_seed}")
-    print(f"    公钥:     {identity.public_key_pem[:60]}...")
+    print(f"    公钥指纹: {identity.publisher_key_fingerprint[:24]}...")
+    print(f"    公钥文件: {os.path.join(keys_dir, identity.model_name.replace('/', '_') + '_public.pem')}")
+    print(f"    私钥文件: {os.path.join(keys_dir, identity.model_name.replace('/', '_') + '_private.pem')}（请保密，勿分发）")
     print(f"    配方文件: {os.path.abspath(output)}")
 
     return 0
@@ -147,8 +145,11 @@ def cmd_detect(args) -> int:
         print(f"[错误] 模块加载失败: {err}", file=sys.stderr)
         return 1
 
-    from multi_detect import MultiGenerationDetector, KGWDetectorCore
-    from offline_model import OfflineBigramModel, build_offline_model
+    try:
+        from src.multi_detect import MultiGenerationDetector, KGWDetectorCore
+        from src.offline_model import OfflineBigramModel, build_offline_model
+    except ImportError as e:
+        return _warn_missing_feature("detect", str(e))
 
     # --- 读取输入 ---
     if args.text:
@@ -240,8 +241,11 @@ def cmd_publish(args) -> int:
         print(f"[错误] 模块加载失败: {err}", file=sys.stderr)
         return 1
 
-    from pipeline import OCPipeline
-    from identity import create_identity
+    try:
+        from src.pipeline import OCPipeline
+        from src.identity import create_identity
+    except ImportError as e:
+        return _warn_missing_feature("publish", str(e))
 
     pipeline = OCPipeline()
 
@@ -329,9 +333,12 @@ def cmd_robustness(args) -> int:
         print(f"[错误] 模块加载失败: {err}", file=sys.stderr)
         return 1
 
-    from robustness import AttackSuite, compute_robustness_report
-    from multi_detect import KGWDetectorCore
-    from pipeline import OCPipeline
+    try:
+        from src.robustness import AttackSuite, compute_robustness_report
+        from src.multi_detect import KGWDetectorCore
+        from src.pipeline import OCPipeline
+    except ImportError as e:
+        return _warn_missing_feature("robustness", str(e))
 
     # --- 读取输入 ---
     if args.text:
@@ -507,6 +514,7 @@ def main():
     p_init.add_argument("--contact", default="", help="联系方式")
     p_init.add_argument("--license-id", default="OCPL-0.4", help="许可证 ID")
     p_init.add_argument("--output", "-o", default=None, help="输出文件路径")
+    p_init.add_argument("--keys-dir", default=None, help="发布者 RSA 密钥持久化目录（private 留本地/public 入配方）")
 
     # --- detect ---
     p_detect = subparsers.add_parser("detect", help="检测文本水印")
