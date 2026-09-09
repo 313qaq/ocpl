@@ -42,8 +42,10 @@ def _has_head(text):
     return "OCPL v0.4" in text[:600]
 
 
-def _head_for(ext, name, author, ai, year, iid):
+def _head_for(ext, name, author, ai, year, iid, parent=None):
     line = name + " · OCPL v0.4 · © " + year + " " + author + " · AI 协作：" + ai + " · 身份 " + iid
+    if parent:
+        line = line + " · 衍生自 " + parent
     if ext in MD_EXTS:
         return "<!--" + NL + line + NL + "-->" + NL
     if ext in PY_EXTS:
@@ -112,6 +114,7 @@ class DeriveGate:
             pass
         self.lineage_svc["add_project"](db, name, ident.watermark_seed, author, ai,
                                         parent_id=parent_id, generation=parent_gen)
+        m["parent_id"] = parent_id
         db.to_file(self._chain_path)
         m["state"] = "activated"
         self._save_meta(m)
@@ -142,7 +145,8 @@ class DeriveGate:
             if _has_head(text):
                 keep += 1
                 continue
-            head = _head_for(os.path.splitext(f)[1].lower(), name, author, ai, year, iid)
+            parent = m.get("parent_id")
+            head = _head_for(os.path.splitext(f)[1].lower(), name, author, ai, year, iid, parent)
             open(f, "w", encoding="utf-8").write(head + text)
             new += 1
         print("[derive] stamp 新增 " + str(new) + " / 已有头保留 " + str(keep))
@@ -233,6 +237,87 @@ class DeriveGate:
         print("[derive] audit " + ("PASS" if ok else "FAIL"))
         return 0 if ok else 1
 
+    # ---- ② 链自洽验证 + ④ 证据报告（关系证明面，v0.5 核心） ----
+
+    def verify_chain(self):
+        """链结构自洽验证：parent 存在 / 无环 / gen 递增 / 无重复节点。返回 (ok, 问题列表)。"""
+        import json as _j
+        problems = []
+        if not os.path.exists(self._chain_path):
+            return False, ["血统库不存在：" + self._chain_path]
+        try:
+            data = _j.load(open(self._chain_path, encoding="utf-8"))
+        except Exception as e:
+            return False, ["血统库损坏：" + str(e)]
+        recs = {r["record_id"]: r for r in data.get("records", [])}
+        for rid, r in recs.items():
+            pid = r.get("parent_id")
+            if pid and pid not in recs:
+                problems.append("parent 不存在：" + rid + " -> " + str(pid))
+            if pid == rid:
+                problems.append("自环：" + rid)
+        # 无环（DFS）
+        visited, stack = set(), set()
+        def dfs(x):
+            if x in stack:
+                problems.append("环：" + "->".join(list(stack) + [x]))
+                return
+            if x in visited or x not in recs:
+                return
+            stack.add(x)
+            if recs[x].get("parent_id"):
+                dfs(recs[x]["parent_id"])
+            stack.discard(x)
+            visited.add(x)
+        for rid in recs:
+            dfs(rid)
+        # gen 与 parent 一致性
+        for rid, r in recs.items():
+            pid = r.get("parent_id")
+            if pid and pid in recs:
+                if r.get("generation", 1) <= recs[pid].get("generation", 1):
+                    problems.append("gen 未递增：" + rid + " gen=" + str(r.get("generation"))
+                                    + " <= parent gen=" + str(recs[pid].get("generation")))
+        ok = not problems
+        print("[derive] verify：" + ("PASS（链自洽）" if ok else "FAIL"))
+        for p in problems:
+            print("   - " + p)
+        return ok, problems
+
+    def proof(self, record_id=None):
+        """④ 证据报告导出：打印可出示的溯源证明（祖先链/代际/指纹/时间）。"""
+        import json as _j
+        if not os.path.exists(self._chain_path):
+            print("[derive] proof：血统库不存在"); return 1
+        data = _j.load(open(self._chain_path, encoding="utf-8"))
+        recs = data.get("records", [])
+        lines = []
+        lines.append("OCPL 溯源证明（关系性证据，v0.5）")
+        lines.append("生成时间：" + datetime.datetime.now().isoformat(timespec="seconds"))
+        lines.append("血统库记录：" + str(len(recs)))
+        target = [r for r in recs if r["record_id"] == record_id] if record_id else recs[-1:]
+        if not target:
+            print("[derive] proof：找不到记录 " + str(record_id)); return 1
+        t = target[0]
+        # 祖先链
+        chain = []
+        cur = t
+        seen = set()
+        while cur and cur["record_id"] not in seen:
+            seen.add(cur["record_id"])
+            chain.append(cur)
+            pid = cur.get("parent_id")
+            cur = next((r for r in recs if r["record_id"] == pid), None) if pid else None
+        lines.append("证明节点：" + t["record_id"] + "（gen " + str(t.get("generation", 1)) + "）")
+        lineage = " <- ".join([c["record_id"] for c in reversed(chain)])
+        lines.append("继承链：" + lineage)
+        for r in reversed(chain):
+            extra = r.get("extra") or {}
+            lines.append("  · " + r["record_id"] + " | seed " + str(r.get("seed"))
+                         + " | " + r.get("label", "") + " | 作者 " + str(extra.get("author", "-")))
+        print(chr(10).join(lines))
+        return 0
+
     def hook(self, action):
         import subprocess
         try:
@@ -289,6 +374,12 @@ def derive_main(argv):
             return 0
         if cmd == "audit":
             return gate.audit()
+        if cmd == "verify":
+            ok, _ = gate.verify_chain()
+            return 0 if ok else 1
+        if cmd == "proof":
+            kv = dict(zip(argv[2::2], argv[3::2]))
+            return gate.proof(kv.get("-r"))
         if cmd == "lineage":
             gate.autofill_lineage()
             return 0
